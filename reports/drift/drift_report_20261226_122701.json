@@ -1,0 +1,149 @@
+{
+  "timestamp": "20261226_122701",
+  "reference_rows": 5000,
+  "current_rows": 200,
+  "psi_threshold": 0.2,
+  "drifted_feature_count": 1,
+  "drifted_features": [
+    "age_clean"
+  ],
+  "drift_detected": true,
+  "features": {
+    "city": {
+      "psi": 0.0137,
+      "ks_stat": 0.0464,
+      "ks_pvalue": 0.78568,
+      "ref_mean": 5.1926,
+      "cur_mean": 4.93,
+      "drifted": false
+    },
+    "age_clean": {
+      "psi": 0.0063,
+      "ks_stat": 0.6066,
+      "ks_pvalue": 0.0,
+      "ref_mean": 28.6736,
+      "cur_mean": 28.835,
+      "drifted": true
+    },
+    "gender_encoded": {
+      "psi": 0.0011,
+      "ks_stat": 0.0164,
+      "ks_pvalue": 1.0,
+      "ref_mean": -0.386,
+      "cur_mean": -0.37,
+      "drifted": false
+    },
+    "registered_via": {
+      "psi": 0.0034,
+      "ks_stat": 0.025,
+      "ks_pvalue": 0.999564,
+      "ref_mean": 5.9438,
+      "cur_mean": 6.04,
+      "drifted": false
+    },
+    "tenure_days": {
+      "psi": 0.1019,
+      "ks_stat": 0.076,
+      "ks_pvalue": 0.206714,
+      "ref_mean": 1125.2552,
+      "cur_mean": 1216.17,
+      "drifted": false
+    },
+    "tx_count": {
+      "psi": 0.0046,
+      "ks_stat": 0.011,
+      "ks_pvalue": 1.0,
+      "ref_mean": 1.139,
+      "cur_mean": 1.155,
+      "drifted": false
+    },
+    "total_amount_paid": {
+      "psi": 0.0232,
+      "ks_stat": 0.066,
+      "ks_pvalue": 0.357649,
+      "ref_mean": 167.1162,
+      "cur_mean": 158.115,
+      "drifted": false
+    },
+    "avg_plan_days": {
+      "psi": 0.0049,
+      "ks_stat": 0.0146,
+      "ks_pvalue": 1.0,
+      "ref_mean": 32.7837,
+      "cur_mean": 29.6117,
+      "drifted": false
+    },
+    "auto_renew_ratio": {
+      "psi": 0.0,
+      "ks_stat": 0.0246,
+      "ks_pvalue": 0.999675,
+      "ref_mean": 0.8813,
+      "cur_mean": 0.9033,
+      "drifted": false
+    },
+    "cancel_ratio": {
+      "psi": 0.0,
+      "ks_stat": 0.0102,
+      "ks_pvalue": 1.0,
+      "ref_mean": 0.0167,
+      "cur_mean": 0.0208,
+      "drifted": false
+    },
+    "days_since_last_tx": {
+      "psi": 0.0492,
+      "ks_stat": 0.061,
+      "ks_pvalue": 0.455138,
+      "ref_mean": 49.458,
+      "cur_mean": 39.83,
+      "drifted": false
+    },
+    "days_until_expire": {
+      "psi": 0.0521,
+      "ks_stat": 0.0454,
+      "ks_pvalue": 0.807036,
+      "ref_mean": 60.1762,
+      "cur_mean": 46.225,
+      "drifted": false
+    },
+    "active_days": {
+      "psi": 0.0378,
+      "ks_stat": 0.0676,
+      "ks_pvalue": 0.329497,
+      "ref_mean": 13.9202,
+      "cur_mean": 14.66,
+      "drifted": false
+    },
+    "avg_secs_per_active_day": {
+      "psi": 0.0388,
+      "ks_stat": 0.0456,
+      "ks_pvalue": 0.80282,
+      "ref_mean": 5052.9961,
+      "cur_mean": 4446.405,
+      "drifted": false
+    },
+    "completion_ratio": {
+      "psi": 0.0261,
+      "ks_stat": 0.057,
+      "ks_pvalue": 0.542169,
+      "ref_mean": 0.5473,
+      "cur_mean": 0.5343,
+      "drifted": false
+    },
+    "unique_song_ratio": {
+      "psi": 0.025,
+      "ks_stat": 0.0376,
+      "ks_pvalue": 0.939822,
+      "ref_mean": 0.5949,
+      "cur_mean": 0.6,
+      "drifted": false
+    },
+    "days_since_last_active": {
+      "psi": 0.0195,
+      "ks_stat": 0.077,
+      "ks_pvalue": 0.1948,
+      "ref_mean": 228.8226,
+      "cur_mean": 216.11,
+      "drifted": false
+    }
+  }
+}

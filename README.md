@@ -1,256 +1,146 @@
-# ⚡ ChurnIQ — Explainable AI Customer Churn Prediction System
+# KKBox Churn Prediction — End-to-End MLOps with SHAP Explainability
 
-> A production-grade machine learning system that predicts customer churn and explains *why* using SHAP — built with FastAPI, Streamlit, PostgreSQL, XGBoost, and Docker.
+A production-style, **\$0, no-card** MLOps portfolio project built on the **KKBox Churn Prediction** dataset (~970K users), inspired by the **DataTalks.Club MLOps Zoomcamp** stack.
 
----
-
-## 📌 Project Overview
-
-ChurnIQ helps telecom companies identify customers at risk of churning **before it happens** — and explains the AI's reasoning in plain terms so business teams can act on it.
-
-**What it does:**
-- 🤖 Predicts churn probability using XGBoost / Random Forest / Logistic Regression
-- 🧠 Explains predictions with SHAP (SHapley Additive exPlanations)
-- 📊 Shows top risk factors driving the prediction
-- 🗄️ Stores all predictions in PostgreSQL for analytics
-- 🌐 REST API (FastAPI) + Dashboard (Streamlit)
-- 🐳 Fully Dockerized — runs with one command
+It covers automated data aggregation, point-in-time feature engineering (leakage-tested), experiment tracking & model registry, cloud workflow orchestration, real-time API serving with **SHAP** explanations, prediction & drift monitoring, Docker Compose packaging, and GitHub Actions CI.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Streamlit Frontend                    │
-│         Customer Form  │  Prediction  │  Analytics       │
-└──────────────────────────┬──────────────────────────────┘
-                           │ HTTP REST
-┌──────────────────────────▼──────────────────────────────┐
-│                    FastAPI Backend                       │
-│     /predict  │  /train  │  /health  │  /stats          │
-│                   Service Layer                         │
-│         PredictionService  │  ModelLoader               │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-        ┌──────────────────┴────────────────────┐
-        │                                       │
-┌───────▼────────┐                    ┌─────────▼────────┐
-│   ML Pipeline  │                    │   PostgreSQL DB  │
-│  XGBoost Model │                    │  predictions     │
-│  Preprocessor  │                    │  table           │
-│  SHAP Explainer│                    └──────────────────┘
-└────────────────┘
+```mermaid
+flowchart LR
+    A["KKBox CSVs<br/>(DuckDB -> Parquet + DVC)"] --> B["Prefect Cloud Flows<br/>(Validate -> Train -> Score -> Drift)"]
+    B --> C["MLflow Server<br/>(Local Artifacts: ./mlartifacts)"]
+    C <--> D["Neon Postgres<br/>(MLflow Metadata + Prediction & SHAP Logs)"]
+    C --> E["FastAPI Service (Docker)<br/>(/health, /predict + SHAP, /metrics)"]
+    B --> F["Drift Reports<br/>(KS + PSI JSON/HTML)"]
+    E --> G["Prometheus + Grafana<br/>(Optional Docker Profile)"]
 ```
 
 ---
 
-## 📁 Folder Structure
+## Tech Stack (\$0, No Credit Card)
 
+| Layer | Tool |
+| :--- | :--- |
+| **Data Processing & Versioning** | DuckDB, Parquet, local DVC |
+| **Modeling & Explainability** | LightGBM, SHAP, scikit-learn |
+| **Experiment Tracking & Registry** | MLflow (self-hosted) + Neon Postgres |
+| **Orchestration** | Prefect Cloud |
+| **Database Logging** | Neon Postgres (`prediction_logs` with `JSONB` SHAP drivers) |
+| **API Serving** | FastAPI, Pydantic, Uvicorn |
+| **Monitoring & Drift** | KS-test / PSI JSON & HTML reports, Prometheus, Grafana |
+| **Packaging & CI** | Docker, Docker Compose, GitHub Actions, Ruff, Pytest, Pre-commit |
+
+---
+
+## Model Performance (Baseline LightGBM)
+
+Trained on **776,768** KKBox rows (stratified 80/20 split, `class_weight="balanced"`):
+
+| Metric | Score |
+| :--- | :--- |
+| **ROC-AUC** | `0.9942` |
+| **PR-AUC** | `0.9494` |
+| **Log Loss** | `0.0990` |
+| **F1 Score** | `0.8558` |
+
+Top global churn drivers from SHAP (`reports/shap_summary.png`): `total_amount_paid`, `days_since_last_tx`, `days_until_expire`, `auto_renew_ratio`, `tenure_days`, and `cancel_ratio`.
+
+---
+
+## Quickstart (Local)
+
+### 1. Environment Setup
+```bash
+py -3.11 -m venv venv
+venv\Scripts\activate
+pip install -e ".[dev]"
 ```
-churn-prediction/
-├── backend/
-│   ├── api/
-│   │   ├── routes/         # FastAPI route handlers
-│   │   └── schemas/        # Pydantic request/response models
-│   ├── core/
-│   │   ├── config.py       # Settings from env vars
-│   │   └── logging.py      # Centralized logging
-│   ├── db/
-│   │   ├── database.py     # SQLAlchemy engine & session
-│   │   ├── models/         # ORM models
-│   │   └── repositories/   # Data access layer
-│   ├── ml/
-│   │   ├── training/       # Preprocessor + Trainer
-│   │   └── inference/      # ModelLoader + SHAP Explainer
-│   └── services/           # Business logic (PredictionService)
-├── frontend/
-│   └── app.py              # Streamlit dashboard
-├── notebooks/              # Jupyter notebooks for EDA & experiments
-├── scripts/
-│   └── train_model.py      # CLI training script
-├── data/                   # Dataset (not committed)
-├── models/                 # Saved model artifacts (not committed)
-├── logs/                   # Application logs
-├── main.py                 # FastAPI entry point
-├── requirements.txt
+Copy `.env.example` to `.env` and fill in your **Neon `DATABASE_URL`** and **Prefect Cloud** credentials.
+
+### 2. Preprocess KKBox Data (DuckDB -> Parquet)
+Place `train_v2.csv`, `members_v3.csv`, `transactions_v2.csv`, and `user_logs_v2.csv` in `data/`, then run:
+```bash
+python -m src.data.preprocess
+```
+
+### 3. Start MLflow (Backed by Neon Postgres)
+```bash
+scripts\start_mlflow.bat
+```
+Open `http://localhost:5000` for the MLflow UI.
+
+### 4. Train, Explain (SHAP) & Register `@production` Model
+```bash
+python -m src.models.train
+```
+
+### 5. Run Prefect Batch Inference, Neon Logging & Drift Check
+```bash
+prefect cloud login -k <YOUR_PREFECT_API_KEY>
+python -m src.pipelines.batch_inference_flow
+```
+Generates versioned JSON/HTML drift reports in `reports/drift/` and inserts predictions + top-3 SHAP drivers into Neon's `prediction_logs` table.
+
+### 6. Serve the FastAPI API
+```bash
+uvicorn src.serving.app:app --reload --port 8000
+```
+* `GET /` — Service overview
+* `GET /health` — Model readiness
+* `POST /predict?top_k=3` — Churn probability + top-k SHAP reasons
+* `GET /metrics` — Prometheus metrics
+* `GET /docs` — Interactive Swagger UI
+
+### 7. Run with Docker Compose
+```bash
+# MLflow + FastAPI
+docker compose up --build
+
+# Include local Prometheus (:9090) + Grafana (:3000)
+docker compose --profile monitoring up --build
+```
+
+---
+
+## Testing & Linting
+```bash
+ruff check src tests
+pytest
+```
+
+---
+
+## Project Structure
+
+```text
+XAi-churn-prediction/
+├── .github/workflows/ci.yml        # Ruff, pytest, Docker build check
+├── monitoring/prometheus.yml       # Local Prometheus scrape config
+├── scripts/start_mlflow.bat        # MLflow server launcher (Neon Postgres)
+├── src/
+│   ├── config.py                   # Pydantic settings from .env
+│   ├── data/
+│   │   ├── db.py                   # Neon Postgres prediction & SHAP logger
+│   │   └── preprocess.py           # DuckDB CSV -> Parquet aggregation
+│   ├── features/build_features.py  # Point-in-time feature engineering
+│   ├── models/
+│   │   ├── explain.py              # SHAP top-k drivers & summary plot
+│   │   └── train.py                # LightGBM + MLflow @production registry
+│   ├── monitoring/drift.py         # KS-test + PSI JSON/HTML drift reports
+│   ├── pipelines/
+│   │   ├── training_flow.py        # Prefect training flow
+│   │   └── batch_inference_flow.py # Prefect batch scoring & drift flow
+│   └── serving/
+│       ├── app.py                  # FastAPI (/health, /predict, /metrics)
+│       └── schemas.py              # Pydantic request/response models
+├── tests/
+│   ├── test_api.py                 # FastAPI endpoint tests
+│   └── test_features.py            # Feature & data-leakage tests
 ├── Dockerfile
-├── Dockerfile.frontend
 ├── docker-compose.yml
-└── .env.example
+├── pyproject.toml
+└── .pre-commit-config.yaml
 ```
-
----
-
-## 🚀 Quick Start
-
-### Option 1: Docker (Recommended)
-
-```bash
-# 1. Clone the repo
-git clone <repo-url>
-cd churn-prediction
-
-# 2. Set up environment
-cp .env.example .env
-# Edit .env if needed
-
-# 3. Add the dataset
-# Download from: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
-# Place at: data/WA_Fn-UseC_-Telco-Customer-Churn.csv
-
-# 4. Start all services
-docker-compose up --build
-
-# 5. Train the model (first time)
-curl -X POST "http://localhost:8000/api/v1/train"
-```
-
-**Services:**
-- 🌐 Streamlit Dashboard: http://localhost:8501
-- ⚡ FastAPI Docs: http://localhost:8000/docs
-- 🐘 PostgreSQL: localhost:5432
-
----
-
-### Option 2: Local Development
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Set up .env
-cp .env.example .env
-# Set POSTGRES_HOST=localhost and your DB credentials
-
-# 3. Add dataset to data/
-
-# 4. Train the model
-python scripts/train_model.py --data data/WA_Fn-UseC_-Telco-Customer-Churn.csv
-
-# 5. Start the API
-uvicorn main:app --reload
-
-# 6. Start the frontend (new terminal)
-cd frontend
-streamlit run app.py
-```
-
----
-
-## 🔌 API Reference
-
-### `POST /api/v1/predict`
-
-Predict churn for a single customer.
-
-**Request body:**
-```json
-{
-  "customer_id": "CUST-001",
-  "gender": "Male",
-  "senior_citizen": 0,
-  "partner": "Yes",
-  "dependents": "No",
-  "tenure": 12,
-  "contract": "Month-to-month",
-  "paperless_billing": "Yes",
-  "payment_method": "Electronic check",
-  "phone_service": "Yes",
-  "multiple_lines": "No",
-  "internet_service": "Fiber optic",
-  "online_security": "No",
-  "online_backup": "No",
-  "device_protection": "No",
-  "tech_support": "No",
-  "streaming_tv": "Yes",
-  "streaming_movies": "Yes",
-  "monthly_charges": 79.85,
-  "total_charges": 958.20
-}
-```
-
-**Response:**
-```json
-{
-  "prediction": 1,
-  "prediction_label": "Will Churn",
-  "churn_probability": 0.8342,
-  "top_risk_factors": [
-    {"feature": "contract_Month-to-month", "impact": 0.412, "value": "1.0"},
-    {"feature": "tenure", "impact": -0.389, "value": "12.0"},
-    {"feature": "internet_service_Fiber optic", "impact": 0.201, "value": "1.0"}
-  ],
-  "model_version": "XGBClassifier",
-  "timestamp": "2024-01-15T10:30:00Z",
-  "record_id": 42
-}
-```
-
-### `GET /api/v1/health`
-Check API, model, and database status.
-
-### `POST /api/v1/train`
-Trigger model retraining.
-
-### `GET /api/v1/stats`
-Aggregate churn prediction statistics.
-
----
-
-## 🧪 Notebooks
-
-| Notebook | Description |
-|----------|-------------|
-| `01_eda.ipynb` | Exploratory data analysis — distributions, churn patterns |
-| `03_model_training.ipynb` | Train all 3 models, compare metrics, ROC curves |
-| `05_xai_analysis.ipynb` | SHAP summary plots, waterfall plots, global importance |
-
----
-
-## 🤖 ML Pipeline
-
-| Step | Details |
-|------|---------|
-| **Preprocessing** | Median imputation, StandardScaler for numeric; OHE for categorical |
-| **Models** | Logistic Regression, Random Forest, XGBoost |
-| **Selection** | Best model by ROC-AUC on 20% holdout |
-| **Explainability** | SHAP TreeExplainer for tree models, LinearExplainer for LR |
-| **Persistence** | joblib for model + sklearn pipeline |
-
----
-
-## 🔮 Future Improvements
-
-- [ ] Hyperparameter tuning with Optuna
-- [ ] MLflow experiment tracking
-- [ ] Model drift monitoring
-- [ ] Batch prediction endpoint
-- [ ] Customer retention recommendation engine
-- [ ] A/B testing framework
-- [ ] Kubernetes deployment configs
-- [ ] CI/CD pipeline with GitHub Actions
-- [ ] Real-time streaming with Kafka
-
----
-
-## 📸 Screenshots
-
-*(Add screenshots of the Streamlit dashboard here)*
-
-- `docs/screenshots/prediction.png`
-- `docs/screenshots/analytics.png`
-- `docs/screenshots/shap_explanation.png`
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| ML | XGBoost, Scikit-learn, SHAP |
-| API | FastAPI + Pydantic |
-| Frontend | Streamlit + Plotly |
-| Database | PostgreSQL + SQLAlchemy |
-| Deployment | Docker + docker-compose |
-| Language | Python 3.11 |

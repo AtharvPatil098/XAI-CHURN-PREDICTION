@@ -1,0 +1,3 @@
+@echo off
+echo Starting MLflow server backed by Neon Postgres...
+python -c "from dotenv import load_dotenv; import os, subprocess; load_dotenv(); subprocess.run(['mlflow', 'server', '--backend-store-uri', os.environ['DATABASE_URL'], '--default-artifact-root', './mlartifacts', '--host', '0.0.0.0', '--port', '5000'], check=True)"

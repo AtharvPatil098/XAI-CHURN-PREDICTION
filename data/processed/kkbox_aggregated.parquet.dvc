@@ -1,0 +1,5 @@
+outs:
+- md5: 42aa51ee77c175d35402357d0078654d
+  size: 49013967
+  hash: md5
+  path: kkbox_aggregated.parquet

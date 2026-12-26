@@ -1,41 +1,32 @@
 # ============================================================
 # Explainable AI-Powered Customer Churn Prediction System
-# Requirements
 # ============================================================
 
 # Core ML
-pandas==2.1.4
-numpy==1.26.4
-scikit-learn==1.3.2
-xgboost==2.0.3
-shap==0.44.1
-joblib==1.3.2
-imbalanced-learn==0.11.0
+pandas
+numpy
+scikit-learn
+xgboost
+shap
+joblib
 
 # Backend
-fastapi==0.109.2
-uvicorn[standard]==0.27.1
-pydantic==2.6.1
-pydantic-settings==2.1.0
-python-dotenv==1.0.1
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
 
 # Database
-sqlalchemy==2.0.27
-psycopg2-binary==2.9.9
-alembic==1.13.1
+sqlalchemy
 
 # Frontend
-streamlit==1.31.1
-plotly==5.19.0
-matplotlib==3.8.2
-seaborn==0.13.2
+streamlit
+plotly
+matplotlib
+seaborn
 
 # Utilities
-python-multipart==0.0.9
-httpx==0.26.0
-requests==2.31.0
-loguru==0.7.2
-
-# Notebook
-jupyter==1.0.0
-ipykernel==6.29.2
+requests
+loguru
