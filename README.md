@@ -50,6 +50,20 @@ Top global churn drivers from SHAP (`reports/shap_summary.png`): `total_amount_p
 
 ---
 
+## Local Service URLs
+
+| Service | URL | Started By |
+| :--- | :--- | :--- |
+| **FastAPI Landing** | http://localhost:8000 | `uvicorn` or `docker compose up` |
+| **Swagger UI (`/predict`)** | http://localhost:8000/docs | `uvicorn` or `docker compose up` |
+| **Health Check** | http://localhost:8000/health | `uvicorn` or `docker compose up` |
+| **Prometheus Metrics** | http://localhost:8000/metrics | `uvicorn` or `docker compose up` |
+| **MLflow UI** | http://localhost:5000 | `scripts\start_mlflow.bat` or `docker compose up` |
+| **Prometheus UI** *(optional)* | http://localhost:9090 | `docker compose --profile monitoring up` |
+| **Grafana UI** *(optional)* | http://localhost:3000 | `docker compose --profile monitoring up` (`admin`/`admin`) |
+
+---
+
 ## Quickstart (Local)
 
 ### 1. Environment Setup
