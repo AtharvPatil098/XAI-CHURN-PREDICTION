@@ -48,7 +48,7 @@ data/processed/*
 *.joblib
 *.h5
 *.onnx
-models/
+/models/
 
 # MLOps Tools
 mlruns/
